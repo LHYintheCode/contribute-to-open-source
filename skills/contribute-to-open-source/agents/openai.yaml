@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contribute to Open Source"
+  short_description: "Safely guide a GitHub contribution from issue to merge"
+  default_prompt: "Use $contribute-to-open-source to guide me through contributing to a GitHub repository I provide."

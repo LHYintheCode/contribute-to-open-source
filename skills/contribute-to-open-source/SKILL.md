@@ -81,9 +81,11 @@ feasible. Record exact commands and outcomes. Never convert "not run" into
 ### 9. Publish
 
 Summarize the diff, test evidence, limitations, commit message, branch, target,
-and proposed pull-request text. Obtain explicit confirmation for the bounded
-batch before committing for publication, pushing, or opening/editing a pull
-request. Never publish merely because local work is complete.
+and proposed pull-request text. Adapt the
+[pull-request body](assets/pull-request-body.md) and remove unused template
+instructions and placeholders before preview. Obtain explicit confirmation for
+the bounded batch before committing for publication, pushing, or opening/editing
+a pull request. Never publish merely because local work is complete.
 
 ### 10. Follow
 
@@ -128,3 +130,5 @@ shared history, or modify unrelated code to satisfy CI.
   or any public-action preview.
 - Read [troubleshooting](references/troubleshooting.md) only when network,
   authentication, Git state, test environment, or CI problems occur.
+- Adapt the [pull-request body](assets/pull-request-body.md) while preparing a
+  pull request, removing unused template instructions before preview.

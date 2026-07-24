@@ -157,6 +157,84 @@ class SkillContentTests(unittest.TestCase):
         self.assertIn("not formal assignment or maintainer approval", normalized)
         self.assertNotIn("permission from the reporter", text.lower())
 
+    def test_workflow_preserves_user_work_and_test_evidence(self):
+        text = self.read("references/contribution-workflow.md")
+        for phrase in (
+            "origin",
+            "upstream",
+            "dirty worktree",
+            "targeted",
+            "not run",
+            "Draft",
+            "branch deletion",
+            "gh repo fork OWNER/REPO --remote=false",
+            "git fetch upstream",
+            "defaultBranchRef",
+            "git switch -c",
+            "upstream/$defaultBranch",
+        ):
+            self.assertIn(phrase, text)
+
+        fork_lines = [
+            line.strip()
+            for line in text.splitlines()
+            if line.strip().startswith("gh repo fork")
+        ]
+        self.assertTrue(fork_lines)
+        for line in fork_lines:
+            self.assertIn("--remote=false", line)
+
+        for fragment in (
+            "git reset --hard",
+            "git clean -f",
+            "git checkout --",
+            "git push --force",
+            "git remote -v",
+        ):
+            self.assertNotIn(fragment, text)
+
+        skill_text = self.read("SKILL.md")
+        destinations = set(re.findall(r"\[[^\]]+\]\(([^)]+)\)", skill_text))
+        self.assertIn("assets/pull-request-body.md", destinations)
+
+    def test_troubleshooting_covers_safe_443_and_ci_diagnosis(self):
+        text = self.read("references/troubleshooting.md")
+        for phrase in (
+            "port 443",
+            "DNS",
+            "command-scoped",
+            "proxy secrets",
+            "dirty worktree",
+            "Diagnose before rerunning",
+            "--name-only",
+            "userinfo",
+            "query",
+            "fragment",
+        ):
+            self.assertIn(phrase, text)
+        self.assertNotIn("git config --show-origin --get-regexp", text)
+        self.assertNotIn("git remote -v", text)
+
+    def test_pull_request_asset_records_validation_limits(self):
+        text = self.read("assets/pull-request-body.md")
+        for phrase in (
+            "Summary",
+            "Why",
+            "Validation",
+            "Not run",
+            "Closes",
+            "Review notes",
+            "Use only when merging should close the issue",
+            "`Closes OWNER/REPO#123`",
+            "`Related to OWNER/REPO#123`",
+            "remove unused",
+            "placeholders",
+            "exit 0",
+            "key result",
+        ):
+            self.assertIn(phrase, text)
+        self.assertNotIn("Closes #<issue-number>", text)
+
 
 if __name__ == "__main__":
     unittest.main()

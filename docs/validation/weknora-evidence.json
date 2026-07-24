@@ -1,0 +1,85 @@
+{
+  "retrieved_at_utc": "2026-07-24T08:52:09.9934762Z",
+  "gh_version": "gh version 2.92.0 (2026-04-28)",
+  "repository": "Tencent/WeKnora",
+  "retrieval_commands": [
+    "(Get-Date).ToUniversalTime().ToString('o')",
+    "gh --version",
+    "gh api --method GET 'repos/Tencent/WeKnora/issues/2139'",
+    "gh api --method GET 'repos/Tencent/WeKnora/issues/2139/comments?per_page=100'",
+    "gh api --method GET -H 'Accept: application/vnd.github+json' 'repos/Tencent/WeKnora/issues/2139/timeline?per_page=100'",
+    "gh api --method GET 'repos/Tencent/WeKnora/pulls/2218'",
+    "gh api --method GET -H 'Accept: application/vnd.github+json' 'repos/Tencent/WeKnora/issues/2218/timeline?per_page=100'",
+    "gh api --method GET 'repos/Tencent/WeKnora/commits/5f16daad6197269dfb3338c1330022fe875116b1/check-runs?per_page=100'"
+  ],
+  "issue": {
+    "number": 2139,
+    "state": "closed",
+    "author": "Greenplumwine",
+    "current_assignee": "LHYintheCode",
+    "closed_at": "2026-07-23T06:24:23Z",
+    "comments": {
+      "claim": {
+        "id": 5020196718,
+        "url": "https://github.com/Tencent/WeKnora/issues/2139#issuecomment-5020196718",
+        "created_at": "2026-07-20T08:24:38Z",
+        "author": "LHYintheCode",
+        "author_association": "CONTRIBUTOR"
+      },
+      "reporter_reply": {
+        "id": 5029756203,
+        "url": "https://github.com/Tencent/WeKnora/issues/2139#issuecomment-5029756203",
+        "created_at": "2026-07-21T03:12:51Z",
+        "author": "Greenplumwine",
+        "author_association": "CONTRIBUTOR"
+      }
+    },
+    "assignment_event": {
+      "id": 28261038869,
+      "event": "assigned",
+      "created_at": "2026-07-21T09:52:51Z",
+      "actor": "lyingbug",
+      "assignee": "LHYintheCode"
+    },
+    "closure_event": {
+      "id": 28365898128,
+      "event": "closed",
+      "created_at": "2026-07-23T06:24:23Z",
+      "actor": "lyingbug"
+    }
+  },
+  "pull_request": {
+    "number": 2218,
+    "state": "closed",
+    "is_draft": false,
+    "author": "LHYintheCode",
+    "merged_at": "2026-07-23T06:24:22Z",
+    "merged_by": "lyingbug",
+    "merge_commit": "c74b0caa35280330ac2e9f5e8c083c061f4b2ed9",
+    "head_sha": "5f16daad6197269dfb3338c1330022fe875116b1",
+    "closing_issue": 2139,
+    "ready_event": {
+      "id": 28365887412,
+      "event": "ready_for_review",
+      "created_at": "2026-07-23T06:24:04Z",
+      "actor": "lyingbug"
+    },
+    "merge_event": {
+      "id": 28365897367,
+      "event": "merged",
+      "created_at": "2026-07-23T06:24:22Z",
+      "actor": "lyingbug",
+      "commit_id": "c74b0caa35280330ac2e9f5e8c083c061f4b2ed9"
+    },
+    "check": {
+      "id": 89123582486,
+      "name": "GITHUB_OPENSOURCE_SCAN_PIPELINE@PULL_REQUEST",
+      "status": "completed",
+      "conclusion": "success",
+      "conclusion_uppercase": "SUCCESS",
+      "started_at": "2026-07-23T05:08:19Z",
+      "completed_at": "2026-07-23T05:10:55Z",
+      "details_url": "https://codecc.woa.com/codecc/GITHUB_1024118326/task/2472854/detail?pipelineId=p-565eb99c822d4bc29b5d816020a0f5b0&buildId=b-c5009e7ce3f74fe896267776552e751c&from=check_run"
+    }
+  }
+}

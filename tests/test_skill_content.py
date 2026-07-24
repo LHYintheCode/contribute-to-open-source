@@ -7,6 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "contribute-to-open-source"
 
 
+def read_root(relative: str) -> str:
+    return (ROOT / relative).read_text(encoding="utf-8")
+
+
 class SkillContentTests(unittest.TestCase):
     def read(self, relative: str) -> str:
         return (SKILL / relative).read_text(encoding="utf-8")
@@ -234,6 +238,172 @@ class SkillContentTests(unittest.TestCase):
         ):
             self.assertIn(phrase, text)
         self.assertNotIn("Closes #<issue-number>", text)
+
+    def test_public_docs_are_bilingual_and_cross_linked(self):
+        english = read_root("README.md")
+        chinese = read_root("README.zh-CN.md")
+        self.assertIn("README.zh-CN.md", english)
+        self.assertIn("README.md", chinese)
+        self.assertIn("explicit confirmation", english)
+        self.assertIn("明确确认", chinese)
+        self.assertIn("LHYintheCode/contribute-to-open-source", english)
+        self.assertIn("Agent Skills directory", english)
+        self.assertIn("其他 Agent Skill 环境", chinese)
+        self.assertEqual(
+            re.findall(r"^## (.+)$", english, re.MULTILINE),
+            [
+                "What makes it safe",
+                "Supported contributions",
+                "Install in Codex",
+                "Update an existing Codex installation",
+                "Install in another Agent Skill environment",
+                "Use",
+                "Workflow",
+                "Requirements",
+                "Validate this repository",
+                "License",
+            ],
+        )
+        self.assertEqual(
+            re.findall(r"^## (.+)$", chinese, re.MULTILINE),
+            [
+                "安全边界",
+                "适用范围",
+                "在 Codex 中安装",
+                "更新已有 Codex 安装",
+                "安装到其他 Agent Skill 环境",
+                "使用方式",
+                "工作流",
+                "环境要求",
+                "验证本仓库",
+                "许可证",
+            ],
+        )
+        for phrase in (
+            "$destination",
+            "if (Test-Path -LiteralPath $destination)",
+            "throw 'Installation already exists; use the update steps below.'",
+            "$backup",
+            "Keep the backup until",
+            "PowerShell-specific",
+            "translate them to equivalent commands",
+            "repository root",
+            "portable baseline",
+            "if (Test-Path -LiteralPath $validator)",
+        ):
+            self.assertIn(phrase, english)
+        for phrase in (
+            "安装目标已存在时会停止",
+            "保留备份",
+            "PowerShell 示例",
+            "转换为等效命令",
+            "仓库根目录",
+            "可移植基线",
+            "if (Test-Path -LiteralPath $validator)",
+        ):
+            self.assertIn(phrase, chinese)
+
+        install_sections = (
+            (
+                "English",
+                english,
+                "Install in Codex",
+                "Update an existing Codex installation",
+                "verified absent before copying",
+            ),
+            (
+                "Chinese",
+                chinese,
+                "在 Codex 中安装",
+                "更新已有 Codex 安装",
+                "复制前已经确认不存在",
+            ),
+        )
+        for language, text, install_heading, update_heading, cleanup_explanation in (
+            install_sections
+        ):
+            with self.subTest(language=language):
+                install = text.split(f"## {install_heading}\n", 1)[1].split(
+                    f"\n## {update_heading}", 1
+                )[0]
+                update = text.split(f"## {update_heading}\n", 1)[1].split(
+                    "\n## ", 1
+                )[0]
+
+                self.assertIn(cleanup_explanation, install)
+                self.assertIn(
+                    "Copy-Item -Recurse -LiteralPath $source "
+                    "-Destination $destination -ErrorAction Stop",
+                    install,
+                )
+                self.assertIn(
+                    "Remove-Item -Recurse -Force -LiteralPath $destination "
+                    "-ErrorAction Stop",
+                    install,
+                )
+
+                self.assertIn(
+                    "$backupRoot = Join-Path $env:USERPROFILE "
+                    "'.codex\\skill-backups'",
+                    update,
+                )
+                self.assertNotIn('$backup = "$destination.backup-', update)
+                for assignment in re.findall(
+                    r"^\s*\$backup(?:Root)?\s*=.*$", update, re.MULTILINE
+                ):
+                    self.assertNotIn(".codex\\skills", assignment)
+                self.assertIn(
+                    "New-Item -ItemType Directory -Force -Path $backupRoot "
+                    "-ErrorAction Stop | Out-Null",
+                    update,
+                )
+                self.assertIn(
+                    '$backup = Join-Path $backupRoot "contribute-to-open-source-',
+                    update,
+                )
+                self.assertIn("$originalError = $_", update)
+                self.assertIn(
+                    "Remove-Item -Recurse -Force -LiteralPath $destination "
+                    "-ErrorAction Stop",
+                    update,
+                )
+                self.assertIn(
+                    "Move-Item -LiteralPath $backup -Destination $destination "
+                    "-ErrorAction Stop",
+                    update,
+                )
+                self.assertIn("throw $originalError", update)
+
+                powershell = "\n".join(
+                    re.findall(r"```powershell\n(.*?)\n```", install + update, re.DOTALL)
+                )
+                mutating_lines = [
+                    line.strip()
+                    for line in powershell.splitlines()
+                    if re.match(r"^(Copy|Move|New|Remove)-Item\b", line.strip())
+                ]
+                self.assertTrue(mutating_lines)
+                for line in mutating_lines:
+                    self.assertIn("-ErrorAction Stop", line)
+
+    def test_public_repository_has_license_and_contribution_guide(self):
+        license_text = read_root("LICENSE")
+        for phrase in (
+            "MIT License",
+            "Copyright (c) 2026 LHYintheCode",
+            "Permission is hereby granted",
+            "above copyright notice and this permission notice",
+            'THE SOFTWARE IS PROVIDED "AS IS"',
+            "WITHOUT WARRANTY",
+            "IN NO EVENT",
+        ):
+            self.assertIn(phrase, license_text)
+        guide = read_root("CONTRIBUTING.md")
+        self.assertIn("python -m unittest discover -s tests -v", guide)
+        self.assertIn("quick_validate.py", guide)
+        self.assertIn("repository root", guide)
+        self.assertIn("portable baseline", guide)
+        self.assertIn("if (Test-Path -LiteralPath $validator)", guide)
 
 
 if __name__ == "__main__":

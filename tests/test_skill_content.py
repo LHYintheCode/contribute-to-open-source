@@ -74,6 +74,89 @@ class SkillContentTests(unittest.TestCase):
         ):
             self.assertIn(phrase, text)
 
+    def test_issue_guidance_distinguishes_authority_levels(self):
+        text = self.read("references/issue-selection.md")
+        normalized = " ".join(text.split())
+        for phrase in (
+            "Maintainer",
+            "Formal assignee",
+            "Reporter",
+            "Level A",
+            "Level B",
+            "Level C",
+            "Level D",
+        ):
+            self.assertIn(phrase, text)
+        self.assertIn("Only assignment of the current user", normalized)
+        self.assertIn("assignment to another contributor", normalized)
+        self.assertIn("Conflict checks take precedence over Levels A-C", text)
+
+    def test_github_guidance_requires_read_only_refresh_and_preview(self):
+        text = self.read("references/github-decisions.md")
+        normalized = " ".join(text.split())
+        self.assertIn("Refresh before publishing", text)
+        self.assertIn("authorAssociation", text)
+        self.assertIn("assignees", text)
+        self.assertIn("isDraft", text)
+        self.assertIn("Preview", text)
+        self.assertIn("explicit confirmation", text)
+        for field in (
+            "Action:",
+            "Account/repository:",
+            "Target:",
+            "Exact content:",
+            "Evidence:",
+            "Risk/reversibility:",
+        ):
+            self.assertIn(field, text)
+        self.assertIn("closedByPullRequestsReferences", text)
+        self.assertIn("issues/NUMBER/timeline", text)
+        self.assertIn("issues/NUMBER/comments", text)
+        self.assertIn("author_association", text)
+        self.assertIn(
+            "search results are candidates requiring inspection", normalized
+        )
+        self.assertIn("https://github.com/OWNER/REPO/issues/NUMBER", text)
+        self.assertNotIn('"#NUMBER" in:body', text)
+
+        powershell = "\n".join(
+            re.findall(r"```powershell\n(.*?)\n```", text, re.DOTALL)
+        )
+        self.assertIn(".source.issue.pull_request != null", powershell)
+        self.assertNotIn('event == "cross-referenced"', powershell)
+        for mutation_flag in (
+            " -X ",
+            " --method ",
+            " -f ",
+            " -F ",
+            " --field ",
+            " --raw-field ",
+            " --input ",
+        ):
+            self.assertNotIn(mutation_flag, powershell)
+
+        powershell_lower = powershell.lower()
+        for mutation in (
+            "issue edit",
+            "issue comment",
+            "pr create",
+            "pr edit",
+            "pr merge",
+            "repo fork",
+            "workflow run",
+            "run rerun",
+        ):
+            self.assertNotIn(mutation, powershell_lower)
+
+    def test_claim_asset_does_not_overstate_assignment(self):
+        text = self.read("assets/claim-comment.md")
+        normalized = " ".join(text.split())
+        self.assertIn("Proposed plan", text)
+        self.assertIn("formally assigned", text)
+        self.assertIn("reporter", text)
+        self.assertIn("not formal assignment or maintainer approval", normalized)
+        self.assertNotIn("permission from the reporter", text.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
